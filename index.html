@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <title>Покупка и трейд-ин Apple в Беларуси</title>
+  <style>
+    :root{
+      --bg:#f5f5f7;
+      --surface:rgba(255,255,255,.78);
+      --surface-solid:#ffffff;
+      --ink:#1d1d1f;
+      --muted:#6e6e73;
+      --line:rgba(29,29,31,.09);
+      --accent:#0071e3;
+      --accent-2:#147ce5;
+      --ok:#1f9d55;
+      --dark:#0b0b0d;
+      --dark-2:#141418;
+      --dark-ink:#f5f5f7;
+      --dark-muted:#a1a1a6;
+      --r-xl:28px;
+      --r-lg:22px;
+      --r-md:16px;
+      --shadow:0 24px 60px rgba(0,0,0,.07);
+      --shadow-sm:0 10px 26px rgba(0,0,0,.05);
+      --max:1060px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;background:var(--bg);color:var(--ink)}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Segoe UI",Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--ink);
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+      line-height:1.45;
+      overflow-x:hidden;
+    }
+    body.locked{
+      overflow:hidden !important;
+    }
+
+    /* ===== Полноэкранный таймер (23 часа) ===== */
+    #lock-overlay{
+      position:fixed;
+      inset:0;
+      z-index:99999;
+      background:rgba(11,11,13,.94);
+      -webkit-backdrop-filter:blur(28px);
+      backdrop-filter:blur(28px);
+      color:#fff;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding:20px;
+      transition:opacity .6s ease, visibility .6s ease;
+    }
+    #lock-overlay.hidden{
+      opacity:0;
+      visibility:hidden;
+      pointer-events:none;
+    }
+    .lock-title{
+      font-size:clamp(1.1rem, 3vw, 1.5rem);
+      font-weight:600;
+      opacity:.82;
+      margin-bottom:14px;
+      letter-spacing:-.01em;
+    }
+    .lock-timer{
+      font-size:clamp(3.2rem, 13vw, 7.5rem);
+      font-weight:800;
+      line-height:1;
+      letter-spacing:-.04em;
+      font-variant-numeric:tabular-nums;
+      background:linear-gradient(180deg, #ffffff 30%, #a1a1aa 100%);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+    .lock-sub{
+      margin-top:16px;
+      font-size:13px;
+      color:var(--dark-muted);
+      max-width:340px;
+    }
+
+    a{color:inherit;text-decoration:none}
+    button{font:inherit;color:inherit}
+
+    /* Subtle floating glass bar */
+    .topbar{
+      position:sticky;top:0;z-index:50;
+      -webkit-backdrop-filter:saturate(180%) blur(18px);
+      backdrop-filter:saturate(180%) blur(18px);
+      background:rgba(245,245,247,.76);
+      border-bottom:1px solid var(--line);
+    }
+    .topbar-in{
+      max-width:var(--max);margin:0 auto;
+      padding:12px 18px;
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+    }
+    .brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.02em}
+    .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(0,113,227,.14)}
+    .nav{display:flex;gap:18px;align-items:center}
+    .nav a{font-size:13px;color:var(--muted);transition:color .2s}
+    .nav a:hover{color:var(--ink)}
+    .pill-cta{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:9px 14px;border-radius:999px;
+      background:var(--ink);color:#fff;font-size:13px;font-weight:600;
+      transition:transform .18s ease,opacity .18s ease,background .18s ease;
+    }
+    .pill-cta:hover{transform:translateY(-1px);opacity:.93}
+
+    .wrap{max-width:var(--max);margin:0 auto;padding:0 18px}
+
+    /* HERO */
+    .hero{
+      padding:36px 0 22px;
+      position:relative;
+    }
+    .hero-card{
+      border-radius:var(--r-xl);
+      background:
+        radial-gradient(900px 420px at 85% -10%, rgba(0,113,227,.14), transparent 60%),
+        radial-gradient(700px 360px at 10% 110%, rgba(110,110,115,.11), transparent 60%),
+        var(--surface-solid);
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+      padding:44px 36px;
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      gap:28px;
+      align-items:center;
+      overflow:hidden;
+    }
+    .eyebrow{
+      display:inline-flex;align-items:center;gap:8px;
+      font-size:12px;font-weight:600;letter-spacing:.02em;
+      color:var(--muted);
+      background:rgba(29,29,31,.045);
+      border:1px solid var(--line);
+      padding:6px 11px;border-radius:999px;
+      margin-bottom:14px;
+    }
+    h1{
+      margin:0 0 14px;
+      font-size:clamp(30px,4.4vw,52px);
+      line-height:1.05;
+      letter-spacing:-.035em;
+      font-weight:750;
+    }
+    .sub{
+      margin:0 0 24px;
+      font-size:clamp(15px,1.7vw,18px);
+      color:var(--muted);
+      max-width:52ch;
+    }
+    .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:9px;
+      padding:13px 18px;border-radius:999px;
+      font-size:14px;font-weight:620;
+      border:1px solid transparent;
+      cursor:pointer;
+      transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn-primary{background:var(--accent);color:#fff;box-shadow:0 10px 24px rgba(0,113,227,.26)}
+    .btn-primary:hover{background:var(--accent-2)}
+    .btn-secondary{background:rgba(29,29,31,.05);color:var(--ink);border-color:var(--line)}
+    .btn-secondary:hover{background:rgba(29,29,31,.08)}
+
+    .hero-visual{
+      position:relative;
+      border-radius:24px;
+      background:linear-gradient(155deg,#121216 0%,#1f2027 60%,#111216 100%);
+      color:var(--dark-ink);
+      padding:22px;
+      min-height:280px;
+      display:flex;flex-direction:column;justify-content:space-between;
+      box-shadow:0 24px 50px rgba(0,0,0,.22);
+      overflow:hidden;
+    }
+    .hero-visual::before{
+      content:"";position:absolute;inset:-40% -20% auto auto;width:260px;height:260px;border-radius:50%;
+      background:radial-gradient(circle, rgba(0,113,227,.45), transparent 68%);
+      pointer-events:none;
+    }
+    .device-grid{
+      display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;z-index:1;
+    }
+    .chip-card{
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.09);
+      border-radius:16px;padding:13px;
+    }
+    .chip-card strong{display:block;font-size:14px;letter-spacing:-.01em}
+    .chip-card span{display:block;font-size:12px;color:var(--dark-muted);margin-top:3px}
+    .visual-foot{
+      position:relative;z-index:1;
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding-top:14px;border-top:1px solid rgba(255,255,255,.1);
+      font-size:12px;color:var(--dark-muted);
+    }
+    .badge-ok{
+      display:inline-flex;align-items:center;gap:6px;
+      color:#7ee2a8;font-weight:600;
+    }
+    .badge-ok i{width:7px;height:7px;border-radius:50%;background:#35d07f;display:inline-block}
+
+    /* SECTIONS */
+    section{padding:26px 0}
+    .sec-head{
+      display:flex;align-items:flex-end;justify-content:space-between;gap:14px;
+      margin-bottom:16px;
+    }
+    h2{
+      margin:0;
+      font-size:clamp(22px,3vw,32px);
+      line-height:1.12;
+      letter-spacing:-.03em;
+      font-weight:730;
+    }
+    .sec-note{margin:0;font-size:14px;color:var(--muted)}
+
+    /* BENTO 4 CARDS */
+    .bento{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:14px;
+    }
+    .card{
+      background:var(--surface-solid);
+      border:1px solid var(--line);
+      border-radius:var(--r-lg);
+      padding:20px;
+      box-shadow:var(--shadow-sm);
+      transition:transform .22s ease, box-shadow .22s ease;
+    }
+    .card:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(0,0,0,.07)}
+    .icon-pill{
+      width:36px;height:36px;border-radius:11px;
+      background:rgba(0,113,227,.1);color:var(--accent);
+      display:grid;place-items:center;font-weight:700;font-size:15px;
+      margin-bottom:14px;
+    }
+    .card h3{margin:0 0 6px;font-size:17px;letter-spacing:-.02em}
+    .card p{margin:0;font-size:13.5px;color:var(--muted)}
+
+    /* INTERACTIVE ESTIMATOR / SCOPE */
+    .split{
+      display:grid;
+      grid-template-columns:1.05fr .95fr;
+      gap:16px;
+      align-items:stretch;
+    }
+    .panel{
+      background:var(--surface-solid);
+      border:1px solid var(--line);
+      border-radius:var(--r-xl);
+      padding:26px;
+      box-shadow:var(--shadow-sm);
+    }
+    .panel.dark{
+      background:linear-gradient(160deg,var(--dark) 0%,var(--dark-2) 100%);
+      color:var(--dark-ink);
+      border-color:rgba(255,255,255,.08);
+    }
+    .panel.dark .sec-note{color:var(--dark-muted)}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+    .tab{
+      border:1px solid var(--line);
+      background:rgba(29,29,31,.035);
+      padding:8px 13px;border-radius:999px;
+      font-size:13px;font-weight:600;cursor:pointer;
+      transition:all .18s ease;
+    }
+    .tab[aria-selected="true"]{
+      background:var(--ink);color:#fff;border-color:var(--ink);
+    }
+    .spec-box{
+      background:var(--bg);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px;
+    }
+    .spec-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+    .spec-row:last-child{border-bottom:none;padding-bottom:0}
+    .spec-row span:first-child{color:var(--muted)}
+    .spec-row span:last-child{font-weight:600;text-align:right}
+
+    /* STEPS */
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .step{
+      background:var(--surface-solid);
+      border:1px solid var(--line);
+      border-radius:var(--r-lg);
+      padding:20px;
+    }
+    .num{
+      font-size:12px;font-weight:700;color:var(--accent);
+      letter-spacing:.04em;margin-bottom:8px;
+    }
+    .step h3{margin:0 0 6px;font-size:17px;letter-spacing:-.02em}
+    .step p{margin:0;font-size:13.5px;color:var(--muted)}
+
+    /* FORM / QUICK REQUEST */
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field.full{grid-column:1/-1}
+    label{font-size:12px;color:var(--dark-muted);font-weight:500}
+    input,select{
+      width:100%;
+      padding:12px 13px;
+      border-radius:13px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.07);
+      color:#fff;
+      font:inherit;font-size:14px;
+      outline:none;
+    }
+    input::placeholder{color:rgba(255,255,255,.42)}
+    input:focus,select:focus{border-color:#4da3ff;background:rgba(255,255,255,.1)}
+    select option{color:#111}
+
+    /* FAQ */
+    .faq{display:grid;gap:10px}
+    details{
+      background:var(--surface-solid);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px 18px;
+    }
+    summary{
+      cursor:pointer;list-style:none;
+      font-weight:630;font-size:15px;letter-spacing:-.01em;
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+    }
+    summary::-webkit-details-marker{display:none}
+    summary::after{
+      content:"+";font-size:20px;font-weight:400;color:var(--muted);
+      transition:transform .2s ease;
+    }
+    details[open] summary::after{transform:rotate(45deg)}
+    details p{margin:10px 0 0;font-size:13.5px;color:var(--muted);max-width:74ch}
+
+    /* FOOTER */
+    footer{
+      padding:28px 0 92px;
+      color:var(--muted);
+      font-size:12.5px;
+    }
+    .foot-in{
+      border-top:1px solid var(--line);
+      padding-top:18px;
+      display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
+    }
+
+    /* MOBILE STICKY BAR */
+    .sticky-cta{
+      position:fixed;left:12px;right:12px;bottom:12px;z-index:60;
+      display:none;
+      background:rgba(22,22,25,.88);
+      -webkit-backdrop-filter:blur(16px);
+      backdrop-filter:blur(16px);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:999px;
+      padding:8px;
+      box-shadow:0 16px 36px rgba(0,0,0,.28);
+      gap:8px;
+    }
+    .sticky-cta a{
+      flex:1;text-align:center;padding:11px 12px;border-radius:999px;
+      font-size:13px;font-weight:650;color:#fff;
+    }
+    .sticky-cta a.tg{background:var(--accent)}
+    .sticky-cta a.ig{background:rgba(255,255,255,.1)}
+
+    /* Reveal animation */
+    .js .reveal{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+    .js .reveal.in{opacity:1;transform:none}
+
+    @media (max-width:920px){
+      .hero-card,.split{grid-template-columns:1fr}
+      .bento{grid-template-columns:repeat(2,1fr)}
+      .steps{grid-template-columns:1fr}
+    }
+    @media (max-width:600px){
+      .nav{display:none}
+      .hero-card{padding:26px 20px}
+      .bento{grid-template-columns:1fr}
+      .form-grid{grid-template-columns:1fr}
+      .sticky-cta{display:flex}
+    }
+    @media (prefers-reduced-motion:reduce){
+      html{scroll-behavior:auto}
+      .reveal,.card,.btn,.pill-cta{transition:none}
+    }
+  </style>
+</head>
+<body class="locked">
+
+  <!-- Полноэкранная заглушка с таймером на 23 часа -->
+  <div id="lock-overlay" aria-live="polite">
+    <div class="lock-title">Сайт откроется через</div>
+    <div class="lock-timer" id="lock-timer-display">23:00:00</div>
+    <div class="lock-sub">Идет подготовка витрины. Доступ откроется автоматически после завершения отсчета.</div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="#top">
+        <span class="dot" aria-hidden="true"></span>
+        <span>Apple Trade · Беларусь</span>
+      </a>
+      <nav class="nav" aria-label="Навигация по странице">
+        <a href="#devices">Что мы принимаем</a>
+        <a href="#process">Как это работает</a>
+        <a href="#faq">Вопросы</a>
+      </nav>
+      <a class="pill-cta" href="https://t.me/kufar_manager" target="_blank" rel="noopener">Написать в Telegram</a>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-card reveal in">
+        <div>
+          <div class="eyebrow">Минск и вся Беларусь · Выкуп и Trade-In</div>
+          <h1>Покупка и обмен техники Apple за считанные минуты.</h1>
+          <p class="sub">
+            Покупаем и обмениваем <strong>iPhone, iPad, MacBook и Apple Watch</strong> — новые, б/у или требующие ремонта. Быстрая оценка и прозрачная сделка без лишних хлопот.
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://t.me/kufar_manager" target="_blank" rel="noopener">
+              Оценить в Telegram
+            </a>
+            <a class="btn btn-secondary" href="https://www.instagram.com/kufar_managerr/" target="_blank" rel="noopener">
+              Instagram
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="Принимаемые устройства">
+          <div class="device-grid">
+            <div class="chip-card">
+              <strong>iPhone</strong>
+              <span>Новые · Б/У · Разбитые</span>
+            </div>
+            <div class="chip-card">
+              <strong>MacBook</strong>
+              <span>Air · Pro · Любой год</span>
+            </div>
+            <div class="chip-card">
+              <strong>iPad</strong>
+              <span>Pro · Air · Mini · Базовые</span>
+            </div>
+            <div class="chip-card">
+              <strong>Apple Watch</strong>
+              <span>Series · SE · Ultra</span>
+            </div>
+          </div>
+          <div class="visual-foot">
+            <span class="badge-ok"><i></i> Прямая оценка в чате</span>
+            <span>Беларусь · Trade-In / Выкуп</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT WE BUY -->
+    <section id="devices" class="reveal">
+      <div class="sec-head">
+        <div>
+          <h2>Четыре категории. Любое состояние.</h2>
+        </div>
+        <p class="sec-note">Без скрытых удержаний и запутанных анкет.</p>
+      </div>
+
+      <div class="bento">
+        <article class="card">
+          <div class="icon-pill">iP</div>
+          <h3>iPhone</h3>
+          <p>Запечатанные, в отличном состоянии, с изношенным аккумулятором, разбитым стеклом или после поломки.</p>
+        </article>
+        <article class="card">
+          <div class="icon-pill">Pd</div>
+          <h3>iPad</h3>
+          <p>Все поколения iPad, iPad mini, Air и Pro — с комплектом или только само устройство.</p>
+        </article>
+        <article class="card">
+          <div class="icon-pill">Mc</div>
+          <h3>MacBook</h3>
+          <p>Модели на Intel и Apple Silicon, включая ноутбуки с косметическими дефектами или неисправностями.</p>
+        </article>
+        <article class="card">
+          <div class="icon-pill">Wt</div>
+          <h3>Apple Watch</h3>
+          <p>Актуальные и прошлые поколения Apple Watch — для прямой продажи или в зачет нового устройства.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE CONDITION & QUICK MESSAGE BUILDER -->
+    <section class="reveal">
+      <div class="split">
+        <div class="panel">
+          <h2>Что влияет на оценку</h2>
+          <p class="sec-note">Выберите состояние, чтобы узнать, что указать в сообщении.</p>
+
+          <div class="tabs" role="tablist" aria-label="Состояние устройства">
+            <button class="tab" role="tab" aria-selected="true" data-mode="new">Новое / запечатанное</button>
+            <button class="tab" role="tab" aria-selected="false" data-mode="used">Б/У рабочее</button>
+            <button class="tab" role="tab" aria-selected="false" data-mode="broken">Разбитое / неисправное</button>
+            <button class="tab" role="tab" aria-selected="false" data-mode="trade">Trade-In</button>
+          </div>
+
+          <div class="spec-box" id="specBox">
+            <div class="spec-row"><span>Модель и память</span><span>Точное название + ГБ/ТБ</span></div>
+            <div class="spec-row"><span>Состояние</span><span>Не вскрывалось / активировано</span></div>
+            <div class="spec-row"><span>Комплект</span><span>Коробка и кабель (если есть)</span></div>
+            <div class="spec-row"><span>Формат сделки</span><span>Моментальный выкуп в BYN</span></div>
+          </div>
+        </div>
+
+        <div class="panel dark">
+          <h2>Готовое сообщение для оценки</h2>
+          <p class="sec-note">Заполните 3 поля — мы сразу откроем Telegram с готовым текстом.</p>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="devType">Устройство</label>
+              <select id="devType">
+                <option value="iPhone">iPhone</option>
+                <option value="MacBook">MacBook</option>
+                <option value="iPad">iPad</option>
+                <option value="Apple Watch">Apple Watch</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="devDeal">Цель</label>
+              <select id="devDeal">
+                <option value="Продать (выкуп)">Продать (выкуп)</option>
+                <option value="Обмен (Trade-In)">Обмен (Trade-In)</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="devModel">Модель, память и состояние</label>
+              <input id="devModel" type="text" placeholder="Например: iPhone 15 Pro 256 ГБ, АКБ 91%, отличное состояние" />
+            </div>
+            <div class="field full">
+              <label for="devCity">Город (Беларусь)</label>
+              <input id="devCity" type="text" placeholder="Минск / Брест / Гродно / Гомель / Витебск / Могилёв" />
+            </div>
+          </div>
+
+          <div class="actions" style="margin-top:16px">
+            <button class="btn btn-primary" id="sendTgBtn" type="button">Отправить в Telegram</button>
+            <a class="btn btn-secondary" style="background:rgba(255,255,255,.09);color:#fff;border-color:rgba(255,255,255,.12)" href="https://www.instagram.com/kufar_managerr/" target="_blank" rel="noopener">Написать в Instagram</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="process" class="reveal">
+      <div class="sec-head">
+        <div>
+          <h2>Три простых шага</h2>
+        </div>
+        <p class="sec-note">Никаких долгих объявлений и пустых переписок.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="num">01 · СООБЩЕНИЕ</div>
+          <h3>Пришлите модель и фото</h3>
+          <p>Напишите в Telegram или Instagram, укажите модель, объем памяти и реальное состояние.</p>
+        </div>
+        <div class="step">
+          <div class="num">02 · ОЦЕНКА</div>
+          <h3>Получите точную цену</h3>
+          <p>Назовем стоимость выкупа или размер доплаты по программе Trade-In сразу после просмотра.</p>
+        </div>
+        <div class="step">
+          <div class="num">03 · СДЕЛКА</div>
+          <h3>Быстрый расчет или обмен</h3>
+          <p>Быстрая проверка устройства при встрече в Минске или удобный вариант сделки по Беларуси.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="reveal">
+      <div class="sec-head">
+        <div>
+          <h2>Частые вопросы</h2>
+        </div>
+      </div>
+
+      <div class="faq">
+        <details>
+          <summary>Выкупаете ли вы разбитые или нерабочие устройства Apple?</summary>
+          <p>Да. Мы рассматриваем iPhone, iPad, MacBook и Apple Watch с разбитыми экранами, изношенными аккумуляторами или другими неисправностями. Просто честно опишите проблему при обращении.</p>
+        </details>
+        <details>
+          <summary>Как работает Trade-In?</summary>
+          <p>Вы отдаете свое текущее устройство Apple в счет стоимости нового или другого б/у устройства и оплачиваете только разницу в цене.</p>
+        </details>
+        <details>
+          <summary>Вы работаете только в Минске?</summary>
+          <p>Мы работаем по всей Беларуси. Напишите в Telegram или Instagram ваш город и модель устройства — мы предложим удобный способ проведения сделки.</p>
+        </details>
+        <details>
+          <summary>Какие данные лучше прислать для быстрой оценки?</summary>
+          <p>Точную модель, объем памяти, состояние аккумулятора (если применимо), наличие ремонта или дефектов, комплект и 2–3 четкие фотографии.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <div class="foot-in">
+      <span>Покупка и Trade-In техники Apple · Беларусь</span>
+      <span>
+        <a href="https://t.me/kufar_manager" target="_blank" rel="noopener">Telegram @kufar_manager</a> ·
+        <a href="https://www.instagram.com/kufar_managerr/" target="_blank" rel="noopener">Instagram @kufar_managerr</a>
+      </span>
+    </div>
+  </footer>
+
+  <!-- Mobile sticky quick bar -->
+  <div class="sticky-cta" aria-label="Быстрые контакты">
+    <a class="tg" href="https://t.me/kufar_manager" target="_blank" rel="noopener">Telegram</a>
+    <a class="ig" href="https://www.instagram.com/kufar_managerr/" target="_blank" rel="noopener">Instagram</a>
+  </div>
+
+  <script>
+    document.documentElement.classList.add("js");
+
+    // ===== Логика полноэкранного таймера на 23 часа =====
+    (function() {
+      const DURATION_SECONDS = 23 * 60 * 60; // 23 часа
+      const STORAGE_KEY = "site_lock_end_time_23h";
+      const overlay = document.getElementById("lock-overlay");
+      const display = document.getElementById("lock-timer-display");
+
+      // Проверка секретного параметра ?preview=1 в ссылке
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get("preview") === "1") {
+        overlay.remove();
+        document.body.classList.remove("locked");
+        return; // Останавливаем запуск таймера только для вас
+      }
+
+      let endTime = Number(localStorage.getItem(STORAGE_KEY));
+      if (!endTime || isNaN(endTime)) {
+        endTime = Date.now() + DURATION_SECONDS * 1000;
+        localStorage.setItem(STORAGE_KEY, String(endTime));
+      }
+
+      function updateTimer() {
+        const remainingMs = endTime - Date.now();
+
+        if (remainingMs <= 0) {
+          display.textContent = "00:00:00";
+          overlay.classList.add("hidden");
+          document.body.classList.remove("locked");
+          localStorage.removeItem(STORAGE_KEY);
+          setTimeout(() => overlay.remove(), 650);
+          return;
+        }
+
+        const totalSeconds = Math.ceil(remainingMs / 1000);
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        display.textContent =
+          String(hours).padStart(2, "0") + ":" +
+          String(minutes).padStart(2, "0") + ":" +
+          String(seconds).padStart(2, "0");
+
+        requestAnimationFrame(updateTimer);
+      }
+
+      updateTimer();
+    })();
+    // ===== Переключение вкладок состояния =====
+    const specs = {
+      new: [
+        ["Модель и память", "Точное название + ГБ/ТБ"],
+        ["Состояние", "Запечатано или не активировано"],
+        ["Комплект", "Полный заводской комплект / чек при наличии"],
+        ["Формат сделки", "Моментальный выкуп в BYN"]
+      ],
+      used: [
+        ["Состояние корпуса", "Состояние экрана и граней"],
+        ["Аккумулятор / циклы", "% емкости АКБ или количество циклов"],
+        ["История", "Наличие ремонтов и оригинальность деталей"],
+        ["Формат сделки", "Быстрый выкуп или обмен"]
+      ],
+      broken: [
+        ["Характер дефекта", "Разбито стекло, нет изображения, не включается и т.д."],
+        ["Аккаунт", "Устройство должно быть отвязано от iCloud / Apple ID"],
+        ["Фотографии", "2–3 фото повреждений при хорошем освещении"],
+        ["Формат сделки", "Оценка под восстановление или на запчасти"]
+      ],
+      trade: [
+        ["Ваше устройство", "Модель, память и реальное состояние"],
+        ["Желаемое устройство", "На какую модель Apple хотите обменять"],
+        ["Расчет", "Прозрачная доплата без лишних комиссий"],
+        ["Формат сделки", "Обмен за одну встречу"]
+      ]
+    };
+
+    const specBox = document.getElementById("specBox");
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", "false"));
+        btn.setAttribute("aria-selected", "true");
+        const rows = specs[btn.dataset.mode] || specs.new;
+        specBox.innerHTML = rows.map(r =>
+          `<div class="spec-row"><span>${r[0]}</span><span>${r[1]}</span></div>`
+        ).join("");
+      });
+    });
+
+    // ===== Генерация ссылки для Telegram =====
+    document.getElementById("sendTgBtn").addEventListener("click", () => {
+      const type = document.getElementById("devType").value;
+      const deal = document.getElementById("devDeal").value;
+      const model = document.getElementById("devModel").value.trim() || "уточню в чате";
+      const city = document.getElementById("devCity").value.trim() || "Беларусь";
+      const text = `Здравствуйте! Хочу оценить устройство Apple.\n• Устройство: ${type}\n• Цель: ${deal}\n• Модель и состояние: ${model}\n• Город: ${city}`;
+      window.open(`https://t.me/kufar_manager?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    });
+
+    // ===== Анимация появления блоков при прокрутке =====
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add("in");
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+  </script>
+</body>
+</html>
